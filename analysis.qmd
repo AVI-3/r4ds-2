@@ -154,3 +154,51 @@ calendar_resid |>
   ) +
   theme_minimal()
 ```
+
+```{r}
+#| cache: true
+basketball_tibble <- read_excel("data/nba_recruits.xlsx") |>
+  mutate(
+    tier = factor(
+      tier,
+      levels = c("Never played", "Brief career", "Solid career", "All-Star level", "Superstar"),
+      ordered = TRUE
+    ),
+    recruit_group = factor(
+      recruit_group,
+      levels = c("#1–10", "#11–25", "#26–50", "#51–100", "Outside top 100"),
+      ordered = TRUE
+    )
+  )
+
+basketball_tibble |>
+  count(recruit_group)
+```
+
+```{r}
+notable_players <- basketball_tibble |>
+  filter(
+    name %in% c("LeBron James", "Chris Paul", "Kevin Durant", "Kawhi Leonard"),
+    !is.na(rank),
+    !is.na(top_mean_wa)
+  )
+
+basketball_tibble |>
+  filter(!is.na(rank), !is.na(top_mean_wa)) |>
+  ggplot(aes(x = rank, y = top_mean_wa, color = tier)) +
+  geom_point(size = 2.5) +
+  geom_smooth(method = "lm", se = FALSE, color = "grey40") +
+  geom_text(
+    data = notable_players,
+    aes(label = name),
+    vjust = -0.8,
+    hjust = 0.5,
+    size = 3
+  ) +
+  labs(
+    x = "Recruit rank",
+    y = "Top mean win shares",
+    color = "Career tier"
+  ) +
+  theme_minimal()
+```
